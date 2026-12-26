@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Для тебя</title>
+<script src="https://telegram.org"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#050508;color:#e6edf3;overflow:hidden;height:100vh;width:100vw;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-family:'Courier New',Courier,monospace;user-select:none}
+#cv{width:100%;flex:1;display:block}
+.win{width:92%;max-width:440px;background:#0d1117;border:1px solid #21262d;border-radius:14px;margin-bottom:22px;box-shadow:0 12px 35px rgba(0,0,0,.85);overflow:hidden;flex-shrink:0}
+.bar{display:flex;align-items:center;padding:10px 14px;background:#161b22;border-bottom:1px solid #21262d}
+.dots{display:flex;gap:7px;margin-right:12px}
+.dot{width:11px;height:11px;border-radius:50%}
+.r{background:#ff5f56}.y{background:#ffbd2e}.g{background:#27c93f}
+.ttl{font-size:12px;color:#8b949e}
+.code{padding:12px 14px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre}
+.ln{color:#484f58;margin-right:12px;display:inline-block;width:14px;text-align:right}
+.fn{color:#d2a8ff}.kw{color:#ff7b72}.num{color:#79c0ff}.op{color:#8b949e}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="win">
+  <div class="bar">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="ttl">bloom.py — main()</span>
+  </div>
+  <div class="code"><div><span class="ln">9</span>tilt = <span class="fn">mix</span>(<span class="num">0.06</span>, <span class="num">0.30</span> + layer <span class="op">*</span> <span class="num">0.21</span>, <span class="fn">ease</span>(bloom))</div><div><span class="ln">10</span>a = tilt + <span class="fn">curl</span>(layer, bloom) <span class="op">*</span> u <span class="op">*</span> u</div><div><span class="ln">11</span>width = length <span class="op">*</span> math.<span class="fn">sin</span>(math.pi <span class="op">*</span> u) <span class="op">**</span> <span class="num">0.75</span></div><div><span class="ln">12</span><span class="kw">return</span> <span class="fn">rotate</span>(phi, <span class="fn">along</span>(u <span class="op">*</span> length, a), v <span class="op">*</span> width)</div></div>
+</div>
+<script>
+if(window.Telegram&&window.Telegram.WebApp){const tg=window.Telegram.WebApp;tg.expand();tg.setHeaderColor('#050508');tg.setBackgroundColor('#050508')}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),PH="для тебя";
+let W,H,cols,rows,t=0;
+const fs=11,cw=7,lh=12;
+function rsz(){W=cv.width=cv.clientWidth;H=cv.height=cv.clientHeight;cols=Math.floor(W/cw);rows=Math.floor(H/lh)}
+addEventListener('resize',rsz);rsz();
+function draw(){
+  ctx.fillStyle='#050508';ctx.fillRect(0,0,W,H);
+  ctx.font=`bold ${fs}px "Courier New",monospace`;ctx.textBaseline='top';
+  const sc=Math.min(W,H)*0.45,cx=W/2,cy=H/2;
+  const bloom=0.72+0.28*Math.sin(t*1.6);
+  let idx=0;
+  for(let y=0;y<rows;y++){
+    const py=y*lh,ny=(py-cy)/sc;
+    for(let x=0;x<cols;x++){
+      const px=x*cw,nx=(px-cx)/sc;
+      const ch=PH[idx++%PH.length];
+      if(ch===' ')continue;
+      const r=Math.hypot(nx,ny);
+      if(r>1.08)continue;
+      const th=Math.atan2(ny,nx),rS=r/bloom;
+      const p1=Math.sin(5*th+rS*6.8-t*1.2);
+      const p2=Math.cos(3*th-rS*8.5+t*0.9);
+      const sh=rS-0.14*p1-0.07*p2;
+      if(sh<0.88){
+        let s=(p1+p2+2)/4;
+        s=Math.max(0.08,Math.min(1,s*(1.15-rS*0.4)));
+        const red=105+s*150|0,grn=12+Math.pow(s,2.5)*130|0,blu=45+Math.pow(s,2)*140|0;
+        ctx.fillStyle=`rgb(${red},${grn},${blu})`;
+        ctx.fillText(ch,px,py);
+      }
+    }
+  }
+  t+=0.035;requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
